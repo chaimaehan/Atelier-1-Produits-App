@@ -18,7 +18,7 @@ class _ProduitsListState extends State<ProduitsList> {
 
   void onChangedCheckbox(int index, bool? value) {
     setState(() {
-      produits[index]["selected"] = value!;
+      produits[index]["selected"] = value ?? false;
     });
   }
 
@@ -36,7 +36,7 @@ class _ProduitsListState extends State<ProduitsList> {
 
   void deleteSelected() {
     setState(() {
-      produits.removeWhere((p) => p["selected"] == true);
+      produits.removeWhere((p) => p["selected"]);
     });
   }
 
@@ -47,31 +47,69 @@ class _ProduitsListState extends State<ProduitsList> {
         title: const Text("Liste des Produits"),
         actions: [
           IconButton(
-            onPressed: deleteSelected,
             icon: const Icon(Icons.delete),
-            tooltip: "Supprimer les produits sélectionnés",
-          )
+            onPressed: deleteSelected,
+          ),
         ],
+      ),
+      drawer: Drawer(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            const DrawerHeader(
+              decoration: BoxDecoration(color: Colors.blue),
+              child: Text(
+                'Menu Principal',
+                style: TextStyle(color: Colors.white, fontSize: 22),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.list),
+              title: const Text('HOME'),
+              onTap: () {
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: const Text('À propos'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.pushNamed(context, '/about');
+              },
+            ),
+          ],
+        ),
       ),
       body: ListView.builder(
         itemCount: produits.length,
         itemBuilder: (context, index) {
-          return ProduitBox(
-            nomProduit: produits[index]["nom"],
-            selProduit: produits[index]["selected"],
-            onChanged: (val) => onChangedCheckbox(index, val),
-            delProduit: () => delProduit(index),
+          final produit = produits[index];
+          return GestureDetector(
+            onTap: () {
+              Navigator.pushNamed(
+                context,
+                '/details',
+                arguments: produit["nom"],
+              );
+            },
+            child: ProduitBox(
+              nomProduit: produit["nom"],
+              selProduit: produit["selected"],
+              onChanged: (val) => onChangedCheckbox(index, val),
+              delProduit: () => delProduit(index),
+            ),
           );
         },
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          final nouveauProduit = await showDialog<String>(
+          final nouveau = await showDialog<String>(
             context: context,
             builder: (context) => const AddProduit(),
           );
-          if (nouveauProduit != null && nouveauProduit.isNotEmpty) {
-            addProduit(nouveauProduit);
+          if (nouveau != null && nouveau.isNotEmpty) {
+            addProduit(nouveau);
           }
         },
         child: const Icon(Icons.add),
