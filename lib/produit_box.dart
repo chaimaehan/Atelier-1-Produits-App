@@ -1,54 +1,23 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
+import 'model/produit.dart';
 
 class ProduitBox extends StatelessWidget {
-  final String nomProduit;
-  final bool selProduit;
-  final ValueChanged<bool?> onChanged;
-  final VoidCallback delProduit;
+  final Produit produit;
 
-  const ProduitBox({
-    super.key,
-    required this.nomProduit,
-    required this.selProduit,
-    required this.onChanged,
-    required this.delProduit,
-  });
+  const ProduitBox({super.key, required this.produit});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Slidable(
-        endActionPane: ActionPane(
-          motion: const ScrollMotion(),
-          children: [
-            SlidableAction(
-              onPressed: (context) => delProduit(),
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-              icon: Icons.delete,
-              label: 'Supprimer',
-            ),
-          ],
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            children: [
-              Checkbox(value: selProduit, onChanged: onChanged),
-              Expanded(
-                child: Text(
-                  nomProduit,
-                  style: const TextStyle(fontSize: 18),
-                ),
-              ),
-            ],
-          ),
-        ),
+    final hasPhoto = produit.photo.isNotEmpty;
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      child: ListTile(
+        leading: hasPhoto
+            ? Image.file(File(produit.photo), width: 60, height: 60, fit: BoxFit.cover)
+            : const Icon(Icons.image, size: 40),
+        title: Text(produit.libelle),
+        subtitle: Text('${produit.prix.toStringAsFixed(2)} €'),
       ),
     );
   }
